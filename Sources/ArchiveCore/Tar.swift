@@ -45,14 +45,29 @@ enum Tar {
 
         try run(process) {
             var done: Int64 = 0
+            var tarIsReading = true
             try Zstd.decompress(from: {
                 let chunk = try file.read(upToCount: chunkSize)
                 done += Int64(chunk?.count ?? 0)
                 progress(min(1, Double(done) / Double(max(1, total))))
                 return chunk
-            }, to: { try input.fileHandleForWriting.write(contentsOf: $0) })
+            }, to: { data in
+                guard tarIsReading else { return }
+                do {
+                    try input.fileHandleForWriting.write(contentsOf: data)
+                } catch where isBrokenPipe(error) {
+                    // tar may quit at the end marker, before the padding after it. Its exit status, checked below,
+                    // tells whether it really finished; reading on lets zstd check the rest of the archive.
+                    tarIsReading = false
+                }
+            })
             try input.fileHandleForWriting.close()
         }
+    }
+
+    private static func isBrokenPipe(_ error: any Error) -> Bool {
+        let cause = (error as NSError).userInfo[NSUnderlyingErrorKey] as? NSError ?? error as NSError
+        return cause.domain == NSPOSIXErrorDomain && cause.code == Int(EPIPE)
     }
 
     /// Runs `body` while the process is alive; its stderr goes to a file so it can never block.

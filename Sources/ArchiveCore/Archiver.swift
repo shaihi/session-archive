@@ -17,9 +17,14 @@ public struct Archiver: Sendable {
 
     public func archive(_ session: Session, progress: @escaping Progress) async throws {
         try ArchivePaths.validate(id: session.sessionID, folder: session.projectFolder)
+        try await SessionLock.hold(session.sessionID, in: paths) { try await moveToCloud(session, progress: progress) }
+    }
+
+    private func moveToCloud(_ session: Session, progress: @escaping Progress) async throws {
         progress(.checking)
         try cloud.checkAvailable(paths.cloud)
         let transcript = paths.transcript(session.sessionID, in: session.projectFolder)
+        guard FileManager.default.fileExists(atPath: transcript.path) else { throw ArchiveError.notOnThisMac }
         let live = LiveSessions(directory: paths.liveSessions)
         try live.requireIdle(id: session.sessionID, transcript: transcript)
 
@@ -88,8 +93,13 @@ public struct Archiver: Sendable {
     // MARK: Restore
 
     public func restore(_ session: Session, progress: @escaping Progress) async throws {
-        guard let manifest = session.manifest else { throw ArchiveError.missingArchive }
-        try ArchivePaths.validate(id: manifest.sessionID, folder: manifest.projectFolder)
+        try ArchivePaths.validate(id: session.sessionID, folder: session.projectFolder)
+        try await SessionLock.hold(session.sessionID, in: paths) { try await bringBack(session, progress: progress) }
+    }
+
+    private func bringBack(_ session: Session, progress: @escaping Progress) async throws {
+        // The list may be older than the last move, which another window or the command can have made.
+        guard let manifest = ManifestStore(paths: paths).all()[session.id] ?? session.manifest else { throw ArchiveError.missingArchive }
         progress(.checking)
         try cloud.checkAvailable(URL(filePath: manifest.root))
         let archive = manifest.archiveURL

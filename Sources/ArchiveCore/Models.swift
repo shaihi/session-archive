@@ -94,7 +94,9 @@ public enum ArchiveError: LocalizedError, Equatable {
     case sessionInUse(String)
     case changedDuringArchive
     case verificationFailed(String)
+    case alreadyMoving
     case alreadyLocal
+    case notOnThisMac
     case missingArchive
     case sideFolderConflict(String)
     case notEnoughSpace(needed: Int64, free: Int64)
@@ -110,6 +112,8 @@ public enum ArchiveError: LocalizedError, Equatable {
         case .sessionInUse(let why): "This conversation is in use (\(why)). It’s still on your Mac."
         case .changedDuringArchive: "This conversation changed while it was being moved. It’s still on your Mac; try again."
         case .verificationFailed: "The copy didn’t match the original, so nothing was removed. Try again."
+        case .alreadyMoving: "This conversation is already being moved. Wait for that to finish."
+        case .notOnThisMac: "This conversation is no longer on your Mac. Refresh the list to see where it is."
         case .alreadyLocal: "This conversation is already on your Mac."
         case .missingArchive: "The saved copy can’t be found in your cloud drive. Was it moved or deleted?"
         case .sideFolderConflict(let path): "Other files are in the way at \(path). Move them, then try again."

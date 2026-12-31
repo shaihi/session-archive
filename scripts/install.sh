@@ -9,7 +9,7 @@ mode=${1:-}
 version=$(<VERSION)
 app="dist/Session Archive.app"
 identifier=local.session-archive
-flags=(-c release --product SessionArchive --scratch-path .build/app)
+flags=(-c release --scratch-path .build/app)
 case $mode in
   --release) identifier=io.github.shaihi.session-archive; flags+=(--arch arm64 --arch x86_64) ;;
   "") ;;
@@ -17,13 +17,16 @@ case $mode in
 esac
 
 swift build $flags
-rm -rf "$app" && mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+rm -rf "$app" && mkdir -p "$app/Contents/"{MacOS,Helpers,Resources}
 swift scripts/make-icon.swift .build/AppIcon.iconset
 iconutil -c icns .build/AppIcon.iconset -o "$app/Contents/Resources/AppIcon.icns"
-cp "$(swift build $flags --show-bin-path)/SessionArchive" "$app/Contents/MacOS/"
-strip -Sx "$app/Contents/MacOS/SessionArchive"  # Drops debug entries, which name the folders of whoever built it
+built=$(swift build $flags --show-bin-path)
+cp "$built/SessionArchive" "$app/Contents/MacOS/"
+cp "$built/session-archive" "$app/Contents/Helpers/"
+strip -Sx "$app/Contents/MacOS/SessionArchive" "$app/Contents/Helpers/session-archive"  # Drops debug entries, which name the folders of whoever built it
 cp LICENSE "$app/Contents/Resources/LICENSE"
 cp .build/app/checkouts/zstd/LICENSE "$app/Contents/Resources/LICENSE-zstd"
+cp .build/app/checkouts/swift-argument-parser/LICENSE.txt "$app/Contents/Resources/LICENSE-swift-argument-parser"
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -42,13 +45,18 @@ P
 
 chmod -R a+rX "$app"  # Everyone on the Mac may open it, not just whoever built it
 
+sign() {  # The command inside the app first: the app's signature covers it
+  codesign --force --identifier "$identifier.command" --sign "$1" "$app/Contents/Helpers/session-archive"
+  codesign --force --sign "$1" "$app"
+}
+
 if [[ -n $mode ]]; then
   # Not signed with a personal certificate, which would show its owner's email address.
-  codesign --force --sign - "$app"
+  sign -
 else
   # A stable identity keeps macOS from asking for file access again after every rebuild.
   identity=$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')
-  codesign --force --sign "${identity:--}" "$app"
+  sign "${identity:--}"
   ditto "$app" "/Applications/Session Archive.app"
 fi
 

@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## 1.1.0 - 2026-12-31
+
+- New `session-archive` command: list, archive and restore conversations from the terminal.
+- The app updates its list when you return to it.
+- The app and the command can't move the same conversation at the same time.
+- Fixed: a move could occasionally stop with "The file couldn't be saved". Nothing was lost when it did.
+
 ## 1.0.2 - 2026-12-31
 
 - The app opens for every user of the Mac, not only the one who installed it.

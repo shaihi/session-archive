@@ -17,6 +17,20 @@ struct ContentView: View {
         }
         .animation(.snappy(duration: 0.2), value: model.selection.isEmpty)
         .sheet(isPresented: $model.isChoosingLocation) { LocationSheet(model: model) }
+        // Conversations may have moved or grown while the user was elsewhere.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await model.refresh() }
+        }
+    }
+}
+
+private extension SessionOrder {
+    var label: String {
+        switch self {
+        case .size: "Largest first"
+        case .recent: "Newest first"
+        case .name: "By name"
+        }
     }
 }
 
@@ -38,7 +52,7 @@ private struct FilterBar: View {
             .background(.quaternary.opacity(0.6), in: .capsule)
             .frame(maxWidth: 260)
             Picker("Sort", selection: $model.order) {
-                ForEach(AppModel.Order.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(SessionOrder.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .labelsHidden().fixedSize()
         }

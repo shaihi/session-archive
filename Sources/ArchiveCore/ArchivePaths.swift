@@ -26,6 +26,7 @@ public struct ArchivePaths: Sendable {
 
     var manifests: URL { support.appending(path: "manifests") }
     var staging: URL { support.appending(path: "staging") }
+    var locks: URL { support.appending(path: "locks") }
     var summaryCache: URL { support.appending(path: "summaries.json") }
 
     public func transcript(_ id: String, in folder: String) -> URL {
