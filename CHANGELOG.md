@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## 1.3.0 - 2026-12-31
+
+- The app can update itself. **Check for Updates…** and **Update Automatically** are in the Session Archive menu, and an update waits for running moves.
+- Quitting during a move stops it cleanly first.
+- To get this version, download it once by hand or with `brew upgrade`. The command line tool still updates with `brew upgrade`.
+- The About window shows who made the app.
+
 ## 1.2.0 - 2026-12-31
 
 - Homebrew now installs the app and the `session-archive` command separately, so you can have either or both.

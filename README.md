@@ -2,7 +2,7 @@
 <h1 align="center">Session Archive</h1>
 <p align="center">Free up space on your Mac by moving old Claude Code conversations to iCloud Drive or OneDrive. One click moves them, one click brings them back.</p>
 <p align="center">
-  <a href="https://github.com/shaihi/session-archive/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-blue" alt="Latest release: 1.2.0"></a>
+  <a href="https://github.com/shaihi/session-archive/releases/latest"><img src="https://img.shields.io/badge/release-v1.3.0-blue" alt="Latest release: 1.3.0"></a>
   <a href="https://github.com/shaihi/session-archive/actions/workflows/ci.yml"><img src="https://github.com/shaihi/session-archive/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/macOS-15%2B-blue" alt="macOS 15 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
@@ -35,6 +35,8 @@ Or open the DMG from the [latest release](https://github.com/shaihi/session-arch
 
 The app is not notarized by Apple, so the first time go to **System Settings > Privacy & Security** and choose **Open Anyway**.
 
+The app can keep itself up to date: turn on **Update Automatically** in the Session Archive menu. It contacts GitHub only to look for new versions.
+
 ### The command line tool
 
 It works with or without the app:
@@ -65,4 +67,4 @@ If you have both, they share the same folder and list.
 
 `swift test` runs the tests and `scripts/install.sh` builds and installs the app. Changes are in the [changelog](CHANGELOG.md).
 
-Not affiliated with Anthropic, Apple or Microsoft. [MIT license](LICENSE).
+Made by [Shai Haim](https://github.com/shaihi). Not affiliated with Anthropic, Apple or Microsoft. [MIT license](LICENSE).

@@ -4,7 +4,7 @@ import Foundation
 /// What the command uses when it is installed without the app. The released app has the same identifier,
 /// so the two share settings when both are installed.
 enum Release {
-    static let version = "1.2.0"
+    static let version = "1.3.0"
     static let identifier = "io.github.shaihi.session-archive"
 }
 

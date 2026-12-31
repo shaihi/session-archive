@@ -26,6 +26,7 @@ final class AppModel {
     private var queue: [(action: Action, session: Session)] = []
     private var current: (id: Session.ID, task: Task<Void, Never>)?
     private var scan: Task<Void, Never>?
+    private var afterMoves: [() -> Void] = []
 
     init(paths: ArchivePaths, cloud: any CloudDrive, defaults: UserDefaults = .standard) {
         self.cloud = cloud
@@ -66,6 +67,19 @@ final class AppModel {
     var freedSize: Int64 { sessions.filter { $0.location == .cloud }.reduce(0) { $0 + ($1.manifest?.originalSize ?? 0) } }
 
     var isScanning: Bool { scan != nil }
+    var isMoving: Bool { current != nil || !queue.isEmpty }
+
+    /// Runs `work` once: now, or as soon as the last waiting move has ended.
+    func whenIdle(_ work: @escaping () -> Void) {
+        afterMoves.append(work)
+        if !isMoving { runAfterMoves() }
+    }
+
+    private func runAfterMoves() {
+        let waiting = afterMoves
+        afterMoves = []
+        waiting.forEach { $0() }
+    }
 
     func start() async {
         guard sessions.isEmpty, current == nil else { return }
@@ -123,6 +137,11 @@ final class AppModel {
         phases[id] = nil
     }
 
+    func cancelAll() {
+        for job in queue { cancel(job.session.id) }
+        current?.task.cancel()
+    }
+
     private func startNext() {
         guard current == nil, !queue.isEmpty else { return }
         let job = queue.removeFirst()
@@ -131,6 +150,7 @@ final class AppModel {
             current = nil
             phases[job.session.id] = nil
             startNext()
+            if !isMoving { runAfterMoves() }
         }
         current = (job.session.id, task)
     }
