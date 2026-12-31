@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
-## 1.3.0 - 2026-12-31
+## 1.3.0 - 2027-01-01
 
 - The app can update itself. **Check for Updates…** and **Update Automatically** are in the Session Archive menu, and an update waits for running moves.
 - Quitting during a move stops it cleanly first.
