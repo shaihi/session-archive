@@ -65,8 +65,8 @@ public struct Session: Identifiable, Sendable, Equatable {
 }
 
 public enum Phase: Sendable, Equatable {
-    case waiting, checking, compressing(Double), verifying, uploading
-    case removing, downloading, unpacking(Double)
+    case waiting, checking, compressing(Double), verifying, uploading(Double?)
+    case removing, downloading(Double?), unpacking(Double)
 
     public var label: String {
         switch self {
@@ -81,9 +81,13 @@ public enum Phase: Sendable, Equatable {
         }
     }
 
+    /// "Uploading 42%", or only the label while nobody knows how far it is.
+    public var status: String { fraction.map { "\(label) \(Int($0 * 100))%" } ?? label }
+
     public var fraction: Double? {
         switch self {
         case .compressing(let value), .unpacking(let value): value
+        case .uploading(let value), .downloading(let value): value
         default: nil
         }
     }

@@ -124,8 +124,15 @@ private struct RowAction: View {
 
     private func progress(_ phase: Phase) -> some View {
         VStack(alignment: .trailing, spacing: 6) {
-            Text(phase.label).font(.callout.weight(.medium))
-            if let fraction = phase.fraction { ProgressView(value: fraction) } else { ProgressView().progressViewStyle(.linear) }
+            HStack(spacing: 8) {
+                // A spinner, because an empty bar looks like one that is stuck.
+                if phase.fraction == nil { ProgressView().controlSize(.small) }
+                Text(phase.status).font(.callout.weight(.medium)).monospacedDigit()
+            }
+            if let fraction = phase.fraction { ProgressView(value: fraction) }
+            if case .uploading(nil) = phase, let drive = model.uploadsWithoutProgress {
+                Text("\(drive) doesn’t say how far it is").font(.caption).foregroundStyle(.secondary)
+            }
             Button("Cancel") { model.cancel(session.id) }.buttonStyle(.link).controlSize(.small)
         }
     }

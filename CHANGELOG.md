@@ -7,6 +7,9 @@ Versions follow [semantic versioning](https://semver.org).
 - The app can update itself. **Check for Updates…** and **Update Automatically** are in the Session Archive menu, and an update waits for running moves.
 - Quitting during a move stops it cleanly first.
 - To get this version, download it once by hand or with `brew upgrade`. The command line tool still updates with `brew upgrade`.
+- Moves show a percentage. OneDrive doesn't report how far an upload is, so there you see that it is busy.
+- Fixed: a OneDrive upload that took longer than about 30 seconds could stop with "it took too long to respond". Nothing was lost when it did.
+- A slow transfer is no longer stopped after an hour while it is still getting further. Uploads to OneDrive, which can't be followed, still stop after an hour.
 - The About window shows who made the app.
 
 ## 1.2.0 - 2026-12-31

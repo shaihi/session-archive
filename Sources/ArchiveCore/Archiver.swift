@@ -34,11 +34,11 @@ public struct Archiver: Sendable {
         let manifest = try reusable(session.manifest, for: files)
             ?? store(session, files: files, project: project, progress: progress)
 
-        progress(.uploading)
-        try await cloud.waitUntilUploaded(manifest.archiveURL)
-        try await cloud.waitUntilUploaded(manifest.manifestURL)
+        progress(.uploading(nil))
+        try await cloud.waitUntilUploaded(manifest.archiveURL) { progress(.uploading($0)) }
+        try await cloud.waitUntilUploaded(manifest.manifestURL) { _ in }
         // Drives only release a file their server holds, so this doubles as proof of the upload.
-        try await cloud.evict(manifest.archiveURL)
+        try await cloud.evict(manifest.archiveURL, afterUpload: true)
 
         progress(.removing)
         try ManifestStore(paths: paths).saveLocal(manifest)
@@ -107,8 +107,8 @@ public struct Archiver: Sendable {
         try requireFree(manifest)
         try requireSpace(manifest.originalSize + manifest.archiveSize)
 
-        progress(.downloading)
-        try await cloud.download(archive)
+        progress(.downloading(nil))
+        try await cloud.download(archive) { progress(.downloading($0)) }
         try withStaging { staging in
             try Tar.unpack(archive, into: staging) { progress(.unpacking($0)) }
             progress(.verifying)
@@ -119,7 +119,7 @@ public struct Archiver: Sendable {
         }
         try ManifestStore(paths: paths).saveLocal(manifest)
         // The session is back; failing to free the cached archive only costs disk space.
-        try? await cloud.evict(archive)
+        try? await cloud.evict(archive, afterUpload: false)
     }
 
     /// Claude deletes conversations by file date, by default after 30 days, so an old one must not come back looking old.

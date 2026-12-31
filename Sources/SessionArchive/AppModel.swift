@@ -66,6 +66,12 @@ final class AppModel {
     var localSize: Int64 { sessions.reduce(0) { $0 + $1.size } }
     var freedSize: Int64 { sessions.filter { $0.location == .cloud }.reduce(0) { $0 + ($1.manifest?.originalSize ?? 0) } }
 
+    /// The drive's name, when it can't tell how much of an upload is done.
+    var uploadsWithoutProgress: String? {
+        guard let location, let drive = CloudProvider.containing(location), !drive.reportsUploadProgress else { return nil }
+        return drive.name
+    }
+
     var isScanning: Bool { scan != nil }
     var isMoving: Bool { current != nil || !queue.isEmpty }
 

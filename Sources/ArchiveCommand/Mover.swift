@@ -33,8 +33,7 @@ struct Mover: Sendable {
     private func move(_ action: Action, _ session: Session, with archiver: Archiver) async throws -> Bool {
         let title = session.title.plain
         let report: Archiver.Progress = { phase in
-            let percent = phase.fraction.map { " \(Int($0 * 100))%" } ?? ""
-            console.status("\(phase.label)\(percent): \(title)")
+            console.status("\(phase.status): \(title)")
         }
         defer { console.status(nil) }
         do {

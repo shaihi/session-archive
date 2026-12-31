@@ -9,19 +9,23 @@ final class FakeCloud: CloudDrive, @unchecked Sendable {
     var evictError: Error?
     var stall = false
     var onUpload: (() throws -> Void)?
+    var steps: [Double] = []
     private(set) var evicted: [String] = []
+    private(set) var evictedAfterUpload: [Bool] = []
 
     func checkAvailable(_ folder: URL) throws { if !available { throw ArchiveError.cloudUnavailable("Test") } }
-    func waitUntilUploaded(_ url: URL) async throws {
+    func waitUntilUploaded(_ url: URL, progress: @Sendable (Double) -> Void) async throws {
+        steps.forEach(progress)
         if let uploadError { throw uploadError }
         while stall { try await Task.sleep(for: .milliseconds(50)) }
         try onUpload?()
     }
-    func evict(_ url: URL) async throws {
+    func evict(_ url: URL, afterUpload: Bool) async throws {
+        evictedAfterUpload.append(afterUpload)
         if let evictError { throw evictError }
         evicted.append(url.lastPathComponent)
     }
-    func download(_ url: URL) async throws {}
+    func download(_ url: URL, progress: @Sendable (Double) -> Void) async throws { steps.forEach(progress) }
 }
 
 /// Settings that never reach the real preferences folder.
@@ -58,7 +62,9 @@ struct Sandbox {
     @discardableResult
     func addSession(id: String = UUID().uuidString.lowercased(), age: TimeInterval = 3600, sideFiles: Bool = true, folder: String = Sandbox.folder,
                     title: String = "Trip film plan", prompt: String = "Plan the trip film", bytes: Int = 200_000) throws -> String {
-        let image = Data((0..<bytes).map { _ in UInt8.random(in: 0...255) }).base64EncodedString()
+        var random = Data(count: bytes)
+        random.withUnsafeMutableBytes { arc4random_buf($0.baseAddress!, bytes) }
+        let image = random.base64EncodedString()
         let lines = [
             #"{"type":"user","cwd":"/Users/me/Projects/demo","message":{"content":"\#(prompt)"}}"#,
             #"{"type":"assistant","data":"\#(image)"}"#, #"{"type":"assistant","data":"\#(image)"}"#,

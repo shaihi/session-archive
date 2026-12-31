@@ -22,6 +22,9 @@ public enum CloudProvider: Hashable, Sendable, Identifiable {
         }
     }
 
+    /// OneDrive publishes 100% as soon as it has taken the file, long before it is uploaded.
+    public var reportsUploadProgress: Bool { self == .iCloud }
+
     public var root: URL {
         switch self {
         case .iCloud: Self.mobileDocuments.appending(path: "com~apple~CloudDocs")
