@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Builds the app.
-#   scripts/install.sh             for this Mac, and installs it in /Applications
-#   scripts/install.sh --homebrew  for this Mac, in dist/ (Homebrew installs it)
-#   scripts/install.sh --release   to give to others: a DMG in dist/, for Apple silicon and Intel
+#   scripts/install.sh            for this Mac, and installs it in /Applications
+#   scripts/install.sh --release  to give to others: a DMG and a zip (for Homebrew) in dist/, for Apple silicon and Intel
 set -euo pipefail
+umask 022  # Everyone on the Mac may open the app, not just whoever built it
 cd "${0:A:h}/.."
 mode=${1:-}
 version=$(<VERSION)
@@ -11,7 +11,6 @@ app="dist/Session Archive.app"
 identifier=local.session-archive
 flags=(-c release --product SessionArchive --scratch-path .build/app)
 case $mode in
-  --homebrew) identifier=io.github.shaihi.session-archive; flags+=(--disable-sandbox) ;;  # Homebrew has its own sandbox
   --release) identifier=io.github.shaihi.session-archive; flags+=(--arch arm64 --arch x86_64) ;;
   "") ;;
   *) echo "Unknown option: $mode" >&2; exit 1 ;;
@@ -52,12 +51,13 @@ else
 fi
 
 if [[ $mode == --release ]]; then
-  dmg="Session-Archive-$version.dmg"
+  name="Session-Archive-$version"
   disk=$(mktemp -d)
   trap 'rm -rf "$disk"' EXIT
   ditto "$app" "$disk/Session Archive.app"
   ln -s /Applications "$disk/Applications"
-  hdiutil create -quiet -ov -volname "Session Archive" -srcfolder "$disk" -fs HFS+ -format UDZO "dist/$dmg"
-  (cd dist && shasum -a 256 "$dmg" > "$dmg.sha256")
-  echo "Built dist/$dmg"
+  hdiutil create -quiet -ov -volname "Session Archive" -srcfolder "$disk" -fs HFS+ -format UDZO "dist/$name.dmg"
+  ditto -c -k --keepParent "$app" "dist/$name.zip"
+  (cd dist && for file in $name.{dmg,zip}; do shasum -a 256 $file > $file.sha256; done)
+  echo "Built dist/$name.dmg and dist/$name.zip"
 fi

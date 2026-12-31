@@ -1,17 +1,15 @@
 class SessionArchive < Formula
   desc "Moves Claude Code conversations to iCloud Drive or OneDrive and back"
   homepage "https://github.com/shaihi/session-archive"
-  url "https://github.com/shaihi/session-archive.git",
-      tag:      "v1.0.0",
-      revision: "3005a2404ac922472a20982231999956dfd01ae6"
+  url "https://github.com/shaihi/session-archive/releases/download/v1.0.1/Session-Archive-1.0.1.zip"
+  sha256 "057d995cb27a16a4c105c84da9f039efe8d612e540f06006f2195cb256960374"
   license "MIT"
 
-  depends_on xcode: ["16.0", :build]
   depends_on macos: :sequoia
 
   def install
-    system "scripts/install.sh", "--homebrew"
-    prefix.install "dist/Session Archive.app"
+    # Homebrew unpacks the zip and enters its only folder, the app itself.
+    (prefix/"Session Archive.app").install "Contents"
     (bin/"session-archive").write <<~SH
       #!/bin/sh
       exec /usr/bin/open "#{opt_prefix}/Session Archive.app"
