@@ -89,7 +89,7 @@ private struct SelectionBar: View {
         let toRestore = model.selected.filter { model.can(.restore, $0) }
         HStack(spacing: 12) {
             Text("\(model.selection.count) selected").fontWeight(.semibold)
-            Text(model.selected.reduce(0) { $0 + $1.displaySize }, format: .byteCount(style: .file)).foregroundStyle(.secondary)
+            Text(model.selected.reduce(Int64(0)) { $0 + $1.displaySize }, format: .byteCount(style: .file)).foregroundStyle(.secondary)
             Spacer()
             Button("Clear") { model.selection = [] }
             if !toRestore.isEmpty { Button("Bring Back \(toRestore.count)") { model.run(.restore, on: toRestore) } }
