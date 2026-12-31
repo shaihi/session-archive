@@ -3,7 +3,7 @@ class SessionArchive < Formula
   homepage "https://github.com/shaihi/session-archive"
   url "https://github.com/shaihi/session-archive.git",
       tag:      "v1.0.0",
-      revision: "dc292ad18970b2abb5ab305bfaf8abc059584b09"
+      revision: "3005a2404ac922472a20982231999956dfd01ae6"
   license "MIT"
 
   depends_on xcode: ["16.0", :build]
