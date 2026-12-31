@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Builds the app.
 #   scripts/install.sh            for this Mac, and installs it in /Applications
-#   scripts/install.sh --release  to give to others: a DMG and a zip (for Homebrew) in dist/, for Apple silicon and Intel
+#   scripts/install.sh --release  to give to others, in dist/: a DMG of the app and a zip of the command alone, for Apple silicon and Intel
 set -euo pipefail
 umask 022
 cd "${0:A:h}/.."
@@ -67,7 +67,9 @@ if [[ $mode == --release ]]; then
   ditto "$app" "$disk/Session Archive.app"
   ln -s /Applications "$disk/Applications"
   hdiutil create -quiet -ov -volname "Session Archive" -srcfolder "$disk" -fs HFS+ -format UDZO "dist/$name.dmg"
-  ditto -c -k --norsrc --noextattr --keepParent "$app" "dist/$name.zip"
-  (cd dist && for file in $name.{dmg,zip}; do shasum -a 256 $file > $file.sha256; done)
-  echo "Built dist/$name.dmg and dist/$name.zip"
+  tool="$disk/session-archive"
+  mkdir "$tool" && cp "$app/Contents/Helpers/session-archive" "$app"/Contents/Resources/LICENSE* "$tool/"
+  ditto -c -k --norsrc --noextattr --keepParent "$tool" "dist/$name-CLI.zip"
+  (cd dist && for file in $name.dmg $name-CLI.zip; do shasum -a 256 $file > $file.sha256; done)
+  echo "Built dist/$name.dmg and dist/$name-CLI.zip"
 fi

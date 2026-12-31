@@ -1,7 +1,14 @@
 import ArchiveCore
 import Foundation
 
-/// The app this command ships in. Both must use the same settings.
+/// What the command uses when it is installed without the app. The released app has the same identifier,
+/// so the two share settings when both are installed.
+enum Release {
+    static let version = "1.2.0"
+    static let identifier = "io.github.shaihi.session-archive"
+}
+
+/// The app this command ships in, if any. Both must use the same settings.
 struct HostApp {
     let url: URL
     let identifier: String
@@ -23,8 +30,6 @@ struct HostApp {
 
 /// Where everything is, for one run of the command.
 struct Workspace: Sendable {
-    private static let developmentIdentifier = "local.session-archive"
-
     let paths: ArchivePaths
     let cloud: any CloudDrive
     let location: SaveLocation
@@ -36,7 +41,7 @@ struct Workspace: Sendable {
     }
 
     static func current() -> Workspace {
-        let settings = UserDefaults(suiteName: HostApp.current?.identifier ?? developmentIdentifier) ?? .standard
+        let settings = UserDefaults(suiteName: HostApp.current?.identifier ?? Release.identifier) ?? .standard
         return Workspace(paths: .standard, cloud: SystemCloudDrive(), location: SaveLocation(settings))
     }
 

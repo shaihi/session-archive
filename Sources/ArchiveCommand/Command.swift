@@ -1,3 +1,4 @@
+import AppKit
 import ArchiveCore
 import ArgumentParser
 import Foundation
@@ -7,13 +8,15 @@ struct SessionArchiveCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "session-archive",
         abstract: "Move Claude Code conversations to iCloud Drive or OneDrive, and back.",
-        discussion: "Without a subcommand, this opens the app.",
-        version: HostApp.current?.version ?? "development",
+        discussion: "Without a subcommand, this opens the app if it is installed.",
+        version: HostApp.current?.version ?? Release.version,
         subcommands: [ListCommand.self, ArchiveSessions.self, RestoreSessions.self, FolderCommand.self])
 
     func run() async throws {
-        guard let app = HostApp.current else { throw CleanExit.helpRequest(self) }
-        let opener = try Process.run(URL(filePath: "/usr/bin/open"), arguments: [app.url.path])
+        guard let app = HostApp.current?.url ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: Release.identifier) else {
+            throw CleanExit.helpRequest(self)
+        }
+        let opener = try Process.run(URL(filePath: "/usr/bin/open"), arguments: [app.path])
         opener.waitUntilExit()
         guard opener.terminationStatus == 0 else { throw ExitCode.failure }
     }

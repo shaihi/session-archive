@@ -182,4 +182,13 @@ final class Transcript: Sendable {
         #expect(host.identifier == "test.app" && host.version == "9.8.7")
         #expect(HostApp(executable: URL(filePath: "/bin/ls")) == nil)
     }
+
+    /// Homebrew installs the command without the app, so it carries its own version and settings name.
+    @Test func standaloneCommandMatchesTheRelease() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let version = try String(contentsOf: root.appending(path: "VERSION"), encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(Release.version == version)
+        let script = try String(contentsOf: root.appending(path: "scripts/install.sh"), encoding: .utf8)
+        #expect(script.contains("--release) identifier=\(Release.identifier);"))
+    }
 }

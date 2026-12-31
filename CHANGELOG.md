@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## 1.2.0 - 2026-12-31
+
+- Homebrew now installs the app and the `session-archive` command separately, so you can have either or both.
+- If you installed with Homebrew before, `brew upgrade` keeps only the command. Get the app back with `brew install --cask shaihi/session-archive/session-archive`.
+
 ## 1.1.0 - 2026-12-31
 
 - New `session-archive` command: list, archive and restore conversations from the terminal.

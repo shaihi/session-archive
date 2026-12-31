@@ -2,7 +2,7 @@
 <h1 align="center">Session Archive</h1>
 <p align="center">Free up space on your Mac by moving old Claude Code conversations to iCloud Drive or OneDrive. One click moves them, one click brings them back.</p>
 <p align="center">
-  <a href="https://github.com/shaihi/session-archive/releases/latest"><img src="https://img.shields.io/badge/release-v1.1.0-blue" alt="Latest release: 1.1.0"></a>
+  <a href="https://github.com/shaihi/session-archive/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-blue" alt="Latest release: 1.2.0"></a>
   <a href="https://github.com/shaihi/session-archive/actions/workflows/ci.yml"><img src="https://github.com/shaihi/session-archive/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/macOS-15%2B-blue" alt="macOS 15 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
@@ -22,31 +22,38 @@
 
 You need macOS 15 or later.
 
-**Homebrew:**
+### The app
+
+With Homebrew:
 
 ```sh
 brew tap shaihi/session-archive https://github.com/shaihi/session-archive
-brew install shaihi/session-archive/session-archive
-session-archive
+brew install --cask shaihi/session-archive/session-archive
 ```
 
-**Download:** open the DMG from the [latest release](https://github.com/shaihi/session-archive/releases/latest) and drag **Session Archive** to Applications. The app is not notarized by Apple, so the first time go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+Or open the DMG from the [latest release](https://github.com/shaihi/session-archive/releases/latest) and drag **Session Archive** to Applications.
 
-## Command line
+The app is not notarized by Apple, so the first time go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+
+### The command line tool
+
+It works with or without the app:
 
 ```sh
+brew tap shaihi/session-archive https://github.com/shaihi/session-archive
+brew install --formula shaihi/session-archive/session-archive
+```
+
+Without Homebrew, use the copy inside the app: `sudo mkdir -p /usr/local/bin && sudo ln -s "/Applications/Session Archive.app/Contents/Helpers/session-archive" /usr/local/bin/`
+
+```sh
+session-archive folder ~/Library/Mobile\ Documents/com~apple~CloudDocs/Archive   # where archives go
 session-archive list                 # --mac, --cloud, --search, --sort, --json
 session-archive archive 3f2a91c0     # move to the cloud
 session-archive restore 3f2a91c0     # bring back
-session-archive folder               # show or choose where archives go
 ```
 
-`session-archive` alone opens the app. Homebrew sets the command up for you. If you used the DMG, run this once:
-
-```sh
-sudo mkdir -p /usr/local/bin
-sudo ln -s "/Applications/Session Archive.app/Contents/Helpers/session-archive" /usr/local/bin/
-```
+If you have both, they share the same folder and list.
 
 ## Good to know
 
