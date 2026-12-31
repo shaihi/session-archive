@@ -1,8 +1,8 @@
 class SessionArchive < Formula
   desc "Moves Claude Code conversations to iCloud Drive or OneDrive and back"
   homepage "https://github.com/shaihi/session-archive"
-  url "https://github.com/shaihi/session-archive/releases/download/v1.0.1/Session-Archive-1.0.1.zip"
-  sha256 "057d995cb27a16a4c105c84da9f039efe8d612e540f06006f2195cb256960374"
+  url "https://github.com/shaihi/session-archive/releases/download/v1.0.2/Session-Archive-1.0.2.zip"
+  sha256 "670d24a4f19f371eba31756d24289dc39824ef007b83e5ff97d34d182149bb02"
   license "MIT"
 
   depends_on macos: :sequoia

@@ -2,7 +2,7 @@
 <h1 align="center">Session Archive</h1>
 <p align="center">Free up space on your Mac by moving old Claude Code conversations to iCloud Drive or OneDrive. One click moves them, one click brings them back.</p>
 <p align="center">
-  <a href="https://github.com/shaihi/session-archive/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.1-blue" alt="Latest release: 1.0.1"></a>
+  <a href="https://github.com/shaihi/session-archive/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.2-blue" alt="Latest release: 1.0.2"></a>
   <a href="https://github.com/shaihi/session-archive/actions/workflows/ci.yml"><img src="https://github.com/shaihi/session-archive/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/macOS-15%2B-blue" alt="macOS 15 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>

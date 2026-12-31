@@ -3,7 +3,7 @@
 #   scripts/install.sh            for this Mac, and installs it in /Applications
 #   scripts/install.sh --release  to give to others: a DMG and a zip (for Homebrew) in dist/, for Apple silicon and Intel
 set -euo pipefail
-umask 022  # Everyone on the Mac may open the app, not just whoever built it
+umask 022
 cd "${0:A:h}/.."
 mode=${1:-}
 version=$(<VERSION)
@@ -40,6 +40,8 @@ cat > "$app/Contents/Info.plist" <<P
 </dict></plist>
 P
 
+chmod -R a+rX "$app"  # Everyone on the Mac may open it, not just whoever built it
+
 if [[ -n $mode ]]; then
   # Not signed with a personal certificate, which would show its owner's email address.
   codesign --force --sign - "$app"
@@ -57,7 +59,7 @@ if [[ $mode == --release ]]; then
   ditto "$app" "$disk/Session Archive.app"
   ln -s /Applications "$disk/Applications"
   hdiutil create -quiet -ov -volname "Session Archive" -srcfolder "$disk" -fs HFS+ -format UDZO "dist/$name.dmg"
-  ditto -c -k --keepParent "$app" "dist/$name.zip"
+  ditto -c -k --norsrc --noextattr --keepParent "$app" "dist/$name.zip"
   (cd dist && for file in $name.{dmg,zip}; do shasum -a 256 $file > $file.sha256; done)
   echo "Built dist/$name.dmg and dist/$name.zip"
 fi

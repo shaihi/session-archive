@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## 1.0.2 - 2026-12-31
+
+- The app opens for every user of the Mac, not only the one who installed it.
+
 ## 1.0.1 - 2026-12-31
 
 - A new logo.
