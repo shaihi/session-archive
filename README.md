@@ -23,8 +23,7 @@ You need macOS 15 or later.
 
 ```sh
 brew tap shaihi/session-archive https://github.com/shaihi/session-archive
-brew trust shaihi/session-archive
-brew install session-archive
+brew install shaihi/session-archive/session-archive
 session-archive
 ```
 
